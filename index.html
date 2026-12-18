@@ -31,7 +31,7 @@
         }
         * { box-sizing: border-box; }
         body { margin:0; background:var(--bg-color); color:var(--text-main); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; min-height:100vh; display:flex; flex-direction:column; overflow:hidden; }
-        .mono-num { font-family:'JetBrains Mono',ui-monospace,monospace; letter-spacing:-.02em; }
+        .mono-num { font-family:'JetBrains Mono',ui-monospace,monospace; letter-spacing:-.02em; font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0; }
         .ambient-bg { position:fixed; inset:0; background:radial-gradient(circle at 15% 0%,rgba(91,143,192,.20),transparent 34%),linear-gradient(180deg,#f7f9fc 0%,var(--bg-color) 42%); z-index:-1; }
         #intro-layer { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; background:rgba(237,241,246,.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); z-index:9999; transition:opacity .8s ease,backdrop-filter .8s ease; }
         #intro-layer.fade-out { opacity:0; backdrop-filter:blur(0); pointer-events:none; }
@@ -93,7 +93,6 @@
         .loan-details { max-height:0; overflow:hidden; transition:.3s ease-out; font-size:12px; color:var(--text-secondary); }
         .loan-item.expanded .loan-details { max-height:1200px; margin-top:13px; padding-top:13px; border-top:1px solid var(--border); }
         .detail-row { display:flex; justify-content:space-between; gap:14px; margin-bottom:6px; }
-        .privacy-blur { filter:blur(12px); pointer-events:none; user-select:none; opacity:.25; }
         .action-overlay { position:fixed; inset:0; background:rgba(23,35,59,.42); display:none; z-index:10000; justify-content:center; align-items:flex-end; }
         .action-sheet { background:var(--surface); width:100%; max-width:520px; border-radius:26px 26px 0 0; padding:24px 20px 38px; transform:translateY(100%); transition:transform .3s cubic-bezier(.4,0,.2,1); }
         .action-sheet.show { transform:translateY(0); }
@@ -421,16 +420,19 @@
             },
 
             money(value) {
+                if (this.isPrivacyMode) return '***';
                 return '$' + Math.abs(value).toLocaleString('en-HK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
             },
 
             signedMoney(value) {
                 // 信用卡月結單方式：對方欠我顯示普通正數；我欠對方顯示金額 + CR。
+                if (this.isPrivacyMode) return '***';
                 if (Math.abs(value) < 0.005) return '$0.00';
                 return this.money(value) + (value < 0 ? ' CR' : '');
             },
 
             signedMoneyHtml(value) {
+                if (this.isPrivacyMode) return '***';
                 if (Math.abs(value) < 0.005) return '$0.00';
                 return this.money(value) + (value < 0 ? '<span class="cr-tag">CR</span>' : '');
             },
@@ -497,7 +499,7 @@
                                 <span class="privacy-target">${item.transaction_date}${isLoan ? ` · 本金 ${this.money(originalAmount)}` : ` · ${this.escapeHtml(item.description || '')}`}</span>
                             </div>
                             <div class="loan-amount">
-                                <span class="mono-num privacy-target" style="font-weight:700;color:${isLoan ? 'var(--navy-dark)' : 'var(--repay-color)'}">${isLoan ? '+' : '-'}${this.money(originalAmount)}</span>
+                                <span class="mono-num privacy-target" style="font-weight:700;color:${isLoan ? 'var(--navy-dark)' : 'var(--repay-color)'}">${this.isPrivacyMode ? '***' : (isLoan ? '+' : '-') + this.money(originalAmount)}</span>
                                 <span class="balance-after privacy-target">${this.directionText(balanceAfter)} ${Math.abs(balanceAfter) < 0.005 ? '' : this.signedMoney(balanceAfter)}</span>
                             </div>
                         </div>
@@ -576,15 +578,14 @@
 
             togglePrivacy() {
                 this.isPrivacyMode = !this.isPrivacyMode;
-                this.applyPrivacy();
+                this.closeActions();
+                this.render();
             },
 
             applyPrivacy() {
-                document.querySelectorAll('.privacy-target').forEach(el => {
-                    if (this.isPrivacyMode) el.classList.add('privacy-blur');
-                    else el.classList.remove('privacy-blur');
-                });
                 document.getElementById('privacy-toggle').innerText = this.isPrivacyMode ? '顯示金額' : '隱藏金額';
+                const amtInput = document.getElementById('in-amt');
+                if (amtInput) amtInput.type = this.isPrivacyMode ? 'password' : 'number';
             },
 
             async submit() {
