@@ -12,101 +12,97 @@
 
     <style>
         :root {
-            --bg-color: #050505;
-            --glass-bg: rgba(20, 20, 25, 0.9);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --accent-color: #0A84FF;
-            --success-color: #30D158;
-            --repay-color: #FF9F0A;
-            --danger-color: #FF453A;
-            --text-secondary: rgba(255, 255, 255, 0.6);
-            --radius-lg: 16px;
-            --radius-md: 8px;
+            --bg-color: #edf1f6;
+            --surface: #ffffff;
+            --surface-soft: #f5f8fb;
+            --border: #dde5ee;
+            --navy: #214f7d;
+            --navy-dark: #173a61;
+            --navy-soft: #e7eef6;
+            --accent-color: #2f6da8;
+            --success-color: #159947;
+            --repay-color: #e8890c;
+            --danger-color: #e5484d;
+            --text-main: #17233b;
+            --text-secondary: #6b7686;
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --shadow: 0 8px 24px rgba(23, 58, 97, 0.07);
         }
-
-        body { margin: 0; background: var(--bg-color); color: white; font-family: 'Inter', sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        .mono-num { font-family: 'JetBrains Mono', monospace; }
-
-        /* 背景流光 (移植自附件) */
-        .ambient-bg {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #000000 70%);
-            z-index: -1;
-        }
-
-        /* Intro 層 (移植自附件) */
-        #intro-layer {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            background: rgba(5, 5, 5, 0.6);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            z-index: 9999;
-            transition: opacity 0.8s ease, backdrop-filter 0.8s ease;
-        }
-        #intro-layer.fade-out { opacity: 0; backdrop-filter: blur(0px); pointer-events: none; }
-        .intro-content { width: 80%; max-width: 300px; text-align: center; }
-        .app-title { font-size: 24px; font-weight: 600; letter-spacing: 4px; margin-bottom: 50px; text-transform: uppercase; }
-
-        /* 狀態文字動態 (移植自附件) */
-        .status-text-container { height: 30px; margin-bottom: 15px; position: relative; }
-        .status-text { font-size: 14px; color: var(--text-secondary); position: absolute; width: 100%; left: 0; top: 0; opacity: 0; transform: translateY(10px); transition: all 0.5s ease; }
-        .status-text.active { opacity: 1; transform: translateY(0); }
-        .status-text.exit { opacity: 0; transform: translateY(-10px); }
-
-        /* 進度條 (移植自附件) */
-        .progress-track { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; }
-        .progress-bar { height: 100%; width: 0%; background: var(--success-color); border-radius: 4px; box-shadow: 0 0 10px rgba(48, 209, 88, 0.5); transition: width 0.1s linear; }
-
-        /* Header (Fix Bug) */
-        .sticky-header {
-            position: sticky; top: 0; padding: 40px 20px 20px;
-            background: linear-gradient(to bottom, var(--bg-color) 85%, transparent);
-            z-index: 100; text-align: center; flex-shrink: 0;
-        }
-
-        /* 內容區 */
-        #app-container {
-            flex: 1; overflow-y: auto; padding: 0 20px 120px;
-            max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box;
-            opacity: 0; transform: scale(0.98); transition: opacity 0.8s ease, transform 0.8s ease;
-            -webkit-overflow-scrolling: touch;
-        }
-        #app-container.visible { opacity: 1; transform: scale(1); }
-
-        /* Privacy */
-        .privacy-blur { filter: blur(12px); pointer-events: none; user-select: none; opacity: 0.2; }
-        #privacy-toggle { background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; margin-top: 15px; cursor: pointer; }
-
-        /* Lists */
-        .glass-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 15px; backdrop-filter: blur(10px); }
-        .loan-item { position: relative; margin-bottom: 12px; padding: 15px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); transition: 0.2s; cursor: pointer; background: rgba(255,255,255,0.02); border-left: 4px solid var(--accent-color); }
-        .item-repay { border-left-color: var(--repay-color); }
-        .loan-main { display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-        .loan-info h4 { margin: 0 0 4px 0; font-size: 15px; }
-        .loan-info span { font-size: 12px; color: var(--text-secondary); display: block; }
-        .loan-amount { text-align: right; }
-        .profit { font-size: 11px; color: var(--success-color); display: block; }
-        
-        /* Action Sheet */
-        .action-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; z-index: 10000; justify-content: center; align-items: flex-end; }
-        .action-sheet { background: #1c1c1e; width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 20px 20px 40px; box-sizing: border-box; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .action-sheet.show { transform: translateY(0); }
-        .action-btn { width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
-        .btn-edit { background: var(--accent-color); color: white; }
-        .btn-delete { background: var(--danger-color); color: white; }
-        .btn-cancel { background: #3a3a3c; color: white; margin-bottom: 0; }
-
-        /* Form */
-        .type-switcher { display: flex; gap: 8px; margin-bottom: 15px; }
-        .type-btn { flex: 1; padding: 10px; text-align: center; border-radius: 8px; border: 1px solid var(--glass-border); font-size: 13px; cursor: pointer; color: var(--text-secondary); }
-        .type-btn.active { background: white; color: black; font-weight: 600; }
-        .entry-form input { background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px; color: white; width: 100%; box-sizing: border-box; margin-bottom: 10px; font-size: 16px; }
-        .submit-btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; background: white; color: black; }
-
-        .loan-details { max-height: 0; overflow: hidden; transition: 0.3s ease-out; font-size: 12px; color: var(--text-secondary); border-top: 0px solid rgba(255,255,255,0.1); }
-        .loan-item.expanded .loan-details { max-height: 1000px; margin-top: 12px; padding-top: 12px; border-top-width: 1px; }
+        * { box-sizing: border-box; }
+        body { margin:0; background:var(--bg-color); color:var(--text-main); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; min-height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+        .mono-num { font-family:'JetBrains Mono',ui-monospace,monospace; letter-spacing:-.02em; }
+        .ambient-bg { position:fixed; inset:0; background:radial-gradient(circle at 15% 0%,rgba(91,143,192,.20),transparent 34%),linear-gradient(180deg,#f7f9fc 0%,var(--bg-color) 42%); z-index:-1; }
+        #intro-layer { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; background:rgba(237,241,246,.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); z-index:9999; transition:opacity .8s ease,backdrop-filter .8s ease; }
+        #intro-layer.fade-out { opacity:0; backdrop-filter:blur(0); pointer-events:none; }
+        .intro-content { width:80%; max-width:320px; text-align:center; }
+        .app-title { color:var(--navy-dark); font-size:28px; font-weight:700; letter-spacing:.18em; margin-bottom:48px; }
+        .status-text-container { height:30px; margin-bottom:15px; position:relative; }
+        .status-text { font-size:14px; color:var(--text-secondary); position:absolute; width:100%; left:0; top:0; opacity:0; transform:translateY(10px); transition:all .5s ease; }
+        .status-text.active { opacity:1; transform:translateY(0); }
+        .status-text.exit { opacity:0; transform:translateY(-10px); }
+        .progress-track { width:100%; height:6px; background:#d7e2ee; border-radius:999px; overflow:hidden; }
+        .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,var(--navy-dark),var(--navy),#6ea3cf); border-radius:999px; box-shadow:0 4px 14px rgba(33,79,125,.35); transition:width .1s linear; }
+        .topbar { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px 14px; background:rgba(247,249,252,.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+        .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+        .brand-mark { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; background:var(--surface); color:var(--navy); font-size:21px; box-shadow:var(--shadow); border:1px solid var(--border); }
+        .brand strong { display:block; color:var(--navy-dark); font-size:17px; line-height:1.15; }
+        .brand span { display:block; color:var(--text-secondary); font-size:11px; margin-top:3px; white-space:nowrap; }
+        .top-actions { display:flex; gap:8px; flex-shrink:0; }
+        .pill-btn { border:1px solid var(--border); background:var(--surface); color:var(--navy-dark); border-radius:999px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 4px 14px rgba(23,58,97,.05); }
+        .pill-btn.soft { background:var(--navy-soft); border-color:transparent; color:var(--navy); }
+        #app-container { flex:1; overflow-y:auto; padding:8px 18px 48px; max-width:640px; margin:0 auto; width:100%; opacity:0; transform:translateY(8px); transition:opacity .8s ease,transform .8s ease; -webkit-overflow-scrolling:touch; }
+        #app-container.visible { opacity:1; transform:translateY(0); }
+        .page-kicker { color:var(--text-secondary); font-size:13px; margin:14px 2px 6px; }
+        .page-title { font-size:32px; line-height:1.15; margin:0 2px 18px; letter-spacing:-.03em; }
+        .hero-card { background:linear-gradient(145deg,#2b5d8f 0%,var(--navy) 48%,var(--navy-dark) 100%); color:white; border-radius:28px; padding:26px 24px 22px; box-shadow:0 18px 36px rgba(23,58,97,.24); margin-bottom:16px; }
+        .hero-label { font-size:14px; color:rgba(255,255,255,.82); }
+        .hero-amount { font-size:clamp(42px,11vw,58px); line-height:1.05; margin:12px 0 16px; font-weight:700; white-space:nowrap; }
+        .hero-note { color:rgba(255,255,255,.78); font-size:13px; line-height:1.55; margin:0; }
+        .hero-divider { height:1px; background:rgba(255,255,255,.38); margin:20px 0 14px; }
+        .hero-meta { display:flex; justify-content:space-between; gap:14px; color:rgba(255,255,255,.82); font-size:12px; }
+        .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#35d07f; margin-right:7px; }
+        .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+        .glass-card,.stat-card { background:var(--surface); border:1px solid rgba(221,229,238,.75); border-radius:var(--radius-lg); padding:20px; margin-bottom:16px; box-shadow:var(--shadow); }
+        .stat-card { margin-bottom:0; min-height:142px; }
+        .stat-icon { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--navy-soft); color:var(--navy); font-weight:700; margin-bottom:16px; }
+        .stat-label { color:var(--text-main); font-size:14px; margin-bottom:8px; }
+        .stat-value { font-size:clamp(24px,6vw,32px); font-weight:700; letter-spacing:-.03em; white-space:nowrap; }
+        .cr-tag { font-size:.42em; font-weight:700; letter-spacing:.05em; margin-left:.22em; vertical-align:baseline; position:relative; top:.12em; }
+        .stat-note { color:var(--text-secondary); font-size:12px; line-height:1.45; margin-top:10px; }
+        .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:24px 2px 12px; }
+        .section-head h3 { margin:0; font-size:20px; }
+        .section-head span { color:var(--text-secondary); font-size:12px; }
+        .readonly-note { background:#fff7e8; border:1px solid #f3ddb5; color:#8a5a00; border-radius:14px; padding:11px 13px; font-size:13px; line-height:1.5; margin-bottom:14px; }
+        .type-switcher { display:flex; gap:8px; margin-bottom:14px; background:var(--surface-soft); padding:5px; border-radius:14px; }
+        .type-btn { flex:1; padding:10px; text-align:center; border-radius:10px; font-size:13px; cursor:pointer; color:var(--text-secondary); }
+        .type-btn.active { background:var(--navy); color:white; font-weight:700; box-shadow:0 6px 16px rgba(33,79,125,.22); }
+        .entry-form input { background:white; border:1px solid var(--border); padding:13px 14px; border-radius:14px; color:var(--text-main); width:100%; margin-bottom:10px; font-size:16px; }
+        .entry-form input:disabled { background:var(--surface-soft); color:#9aa5b5; }
+        .submit-btn { width:100%; padding:14px; border:none; border-radius:14px; font-weight:700; background:var(--navy); color:white; cursor:pointer; box-shadow:0 8px 18px rgba(33,79,125,.22); }
+        .loan-item { position:relative; margin-bottom:12px; padding:17px 17px 17px 19px; border:1px solid rgba(221,229,238,.85); border-radius:var(--radius-md); transition:.2s; cursor:pointer; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+        .loan-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--accent-color); }
+        .item-repay::before { background:var(--repay-color); }
+        .loan-main { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; pointer-events:none; }
+        .loan-info { min-width:0; }
+        .loan-info h4 { margin:0 0 5px; font-size:15px; overflow-wrap:anywhere; }
+        .loan-info span { font-size:12px; color:var(--text-secondary); display:block; line-height:1.5; }
+        .loan-amount { text-align:right; flex-shrink:0; }
+        .profit,.balance-after { font-size:11px; display:block; margin-top:5px; color:var(--text-secondary); }
+        .settled-tag { display:inline-block; background:#e8f7ee; color:var(--success-color); border-radius:999px; padding:4px 9px; font-size:11px; font-weight:700; }
+        .loan-details { max-height:0; overflow:hidden; transition:.3s ease-out; font-size:12px; color:var(--text-secondary); }
+        .loan-item.expanded .loan-details { max-height:1200px; margin-top:13px; padding-top:13px; border-top:1px solid var(--border); }
+        .detail-row { display:flex; justify-content:space-between; gap:14px; margin-bottom:6px; }
+        .privacy-blur { filter:blur(12px); pointer-events:none; user-select:none; opacity:.25; }
+        .action-overlay { position:fixed; inset:0; background:rgba(23,35,59,.42); display:none; z-index:10000; justify-content:center; align-items:flex-end; }
+        .action-sheet { background:var(--surface); width:100%; max-width:520px; border-radius:26px 26px 0 0; padding:24px 20px 38px; transform:translateY(100%); transition:transform .3s cubic-bezier(.4,0,.2,1); }
+        .action-sheet.show { transform:translateY(0); }
+        .action-btn { width:100%; padding:15px; border:none; border-radius:15px; font-size:16px; font-weight:700; margin-bottom:11px; cursor:pointer; }
+        .btn-details { background:var(--navy-soft); color:var(--navy-dark); }
+        .btn-cancel { background:var(--surface-soft); color:var(--text-main); margin-bottom:0; }
+        .btn-edit { background:var(--navy); color:white; }
+        .btn-delete { background:var(--danger-color); color:white; }
+        @media (max-width:430px){ .topbar{padding-left:16px;padding-right:16px}.brand span{display:none}.pill-btn{padding:8px 11px}.stat-card{padding:17px;min-height:132px}.hero-card{padding:23px 20px 20px} }
     </style>
 </head>
 <body>
@@ -128,21 +124,44 @@
         </div>
     </div>
 
-    <div class="sticky-header">
-        <h2 class="mono-num privacy-target" id="total-balance">$0.00</h2>
-        <p class="privacy-target" style="font-size:13px; color:var(--text-secondary); margin:8px 0">當前總結欠 (HIBOR - 1% 滾存)</p>
-        <button id="privacy-toggle" onclick="App.togglePrivacy()">👁️ 隱身模式</button>
-    </div>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">▦</div>
+            <div><strong>小數簿</strong><span>Micro Ledger</span></div>
+        </div>
+        <div class="top-actions">
+            <button class="pill-btn soft" id="privacy-toggle" onclick="App.togglePrivacy()">隱藏金額</button>
+            <button class="pill-btn" onclick="App.refreshData()">↻ 更新</button>
+        </div>
+    </header>
 
     <div id="app-container">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px">
-            <div class="glass-card" style="margin-bottom:0; padding:15px">
-                <label style="font-size:11px; color:var(--text-secondary)">原始本金</label>
-                <div class="mono-num privacy-target" id="total-principal" style="font-weight:600">$0.00</div>
+        <p class="page-kicker">把每一筆，記清楚。</p>
+        <h1 class="page-title">總覽</h1>
+
+        <section class="hero-card">
+            <div class="hero-label" id="balance-label">當前結餘</div>
+            <div class="hero-amount mono-num privacy-target" id="total-balance">$0.00</div>
+            <p class="hero-note privacy-target" id="balance-note">按 HIBOR − 1% 滾存計算</p>
+            <div class="hero-divider"></div>
+            <div class="hero-meta">
+                <span><span class="status-dot"></span>已連接</span>
+                <span id="updated-at">讀取中</span>
             </div>
-            <div class="glass-card" style="margin-bottom:0; padding:15px">
-                <label style="font-size:11px; color:var(--text-secondary)">累計利息</label>
-                <div class="mono-num privacy-target" id="total-interest" style="font-weight:600; color:var(--success-color)">+$0.00</div>
+        </section>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-icon">↙</div>
+                <div class="stat-label">淨本金</div>
+                <div class="stat-value mono-num privacy-target" id="total-principal">$0.00</div>
+                <div class="stat-note privacy-target" id="principal-note">借款減還款</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">≈</div>
+                <div class="stat-label">累計利息</div>
+                <div class="stat-value mono-num privacy-target" id="total-interest">$0.00</div>
+                <div class="stat-note privacy-target" id="interest-note">普通數字偏向我，CR 偏向對方</div>
             </div>
         </div>
 
@@ -159,6 +178,10 @@
             </div>
         </section>
 
+        <div class="section-head">
+            <h3>記錄明細</h3>
+            <span id="record-count"></span>
+        </div>
         <div id="main-list"></div>
     </div>
 
@@ -253,7 +276,7 @@
             isPrivacyMode: false,
             currentMode: 'loan',
             selectedItem: null,
-            data: { loans: [], repays: [], hiborCache: {} },
+            data: { loans: [], repays: [], hiborCache: {}, summary: { balance: 0, principalNet: 0, interestNet: 0 } },
 
             async init() {
                 this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -273,8 +296,13 @@
                     this.data.repays = r.data || [];
                     await this.calculate();
                     this.render();
+                    document.getElementById('updated-at').innerText = '成功讀取 ' + new Date().toLocaleTimeString('zh-HK', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+                } catch (e) {
+                    console.error(e);
+                    document.getElementById('updated-at').innerText = '讀取失敗，請再更新';
+                } finally {
                     if (isFirstLoad) Intro.isDataReady = true;
-                } catch (e) { console.error(e); }
+                }
             },
 
             parseLocalYMD(dateStr) {
@@ -297,51 +325,77 @@
 
             async calculate() {
                 const now = new Date();
-                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                const todayLimit = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
 
-                for (let loan of this.data.loans) {
-                    let prin = parseFloat(loan.principal_amount);
-                    let currentD = this.parseLocalYMD(loan.transaction_date);
-                    currentD.setHours(0,0,0,0);
-                    const todayLimit = new Date(today);
-                    todayLimit.setHours(0,0,0,0);
-
-                    let hist = [];
-                    while (currentD < todayLimit) {
-                        let nextD = new Date(currentD.getFullYear(), currentD.getMonth() + 1, 1);
-                        nextD.setHours(0,0,0,0);
-                        if (nextD > todayLimit) nextD = new Date(todayLimit);
-                        if (nextD <= currentD) break;
-
-                        const ds = this.formatLocalYMD(currentD);
-                        const h = await this.getHibor(ds);
-                        const r = Math.max(0, h - 1);
-                        const diffTime = nextD - currentD;
-                        const days = Math.round(diffTime / (1000 * 60 * 60 * 24));
-                        
-                        if (days > 0) {
-                            const interest = prin * (r / 100) * (days / 365);
-                            const segmentEnd = new Date(nextD);
-                            segmentEnd.setDate(segmentEnd.getDate() - 1);
-                            hist.push({ 
-                                ds: `${this.formatDisplayDate(currentD)}~${this.formatDisplayDate(segmentEnd)}`,
-                                days, r, amt: interest 
-                            });
-                            prin += interest;
-                        }
-                        currentD = nextD;
-                    }
-                    loan.compBal = prin;
-                    loan.totalInt = prin - parseFloat(loan.principal_amount);
-                    loan.hist = hist;
-                }
-
-                let pool = this.data.repays.reduce((s, x) => s + parseFloat(x.amount), 0);
-                this.data.loans.forEach(loan => {
-                    if (pool <= 0) { loan.rem = loan.compBal; loan.isDone = false; }
-                    else if (pool >= loan.compBal) { pool -= loan.compBal; loan.rem = 0; loan.isDone = true; }
-                    else { loan.rem = loan.compBal - pool; pool = 0; loan.isDone = false; }
+                const events = [
+                    ...this.data.loans.map(item => ({ item, type: 'loan', date: this.parseLocalYMD(item.transaction_date), amount: Math.abs(parseFloat(item.principal_amount) || 0) })),
+                    ...this.data.repays.map(item => ({ item, type: 'repay', date: this.parseLocalYMD(item.transaction_date), amount: -Math.abs(parseFloat(item.amount) || 0) }))
+                ].sort((a, b) => {
+                    const byDate = a.date - b.date;
+                    if (byDate) return byDate;
+                    const aCreated = a.item.created_at ? new Date(a.item.created_at).getTime() : 0;
+                    const bCreated = b.item.created_at ? new Date(b.item.created_at).getTime() : 0;
+                    if (aCreated !== bCreated) return aCreated - bCreated;
+                    return a.type === b.type ? 0 : (a.type === 'loan' ? -1 : 1);
                 });
+
+                events.forEach(event => {
+                    event.date.setHours(0, 0, 0, 0);
+                    event.item.hist = [];
+                    event.item.balanceAfter = 0;
+                });
+
+                let balance = 0;          // 正數：對方欠我；負數：我欠對方
+                let principalNet = 0;
+                let cursor = events.length ? new Date(events[0].date) : new Date(todayLimit);
+                let histOwner = null;
+
+                const accrueUntil = async (endDate) => {
+                    const end = new Date(Math.min(endDate.getTime(), todayLimit.getTime()));
+                    while (cursor < end) {
+                        let next = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+                        if (next > end) next = new Date(end);
+                        if (next <= cursor) break;
+
+                        const ds = this.formatLocalYMD(cursor);
+                        const hibor = await this.getHibor(ds);
+                        const rate = Math.max(0, hibor - 1);
+                        const days = Math.round((next - cursor) / 86400000);
+                        if (days > 0 && Math.abs(balance) > 0.000001) {
+                            const interest = balance * (rate / 100) * (days / 365);
+                            const segmentEnd = new Date(next);
+                            segmentEnd.setDate(segmentEnd.getDate() - 1);
+                            const segment = {
+                                ds: `${this.formatDisplayDate(cursor)}~${this.formatDisplayDate(segmentEnd)}`,
+                                days,
+                                r: rate,
+                                amt: interest,
+                                balanceAfter: balance + interest
+                            };
+                            if (histOwner) histOwner.hist.push(segment);
+                            balance += interest;
+                        }
+                        cursor = next;
+                    }
+                    if (cursor < end) cursor = new Date(end);
+                };
+
+                for (const event of events) {
+                    await accrueUntil(event.date);
+                    balance += event.amount;
+                    principalNet += event.amount;
+                    event.item.balanceAfter = balance;
+                    event.item.principalAfter = principalNet;
+                    histOwner = event.item;
+                    cursor = new Date(event.date);
+                }
+                await accrueUntil(todayLimit);
+
+                this.data.summary = {
+                    balance,
+                    principalNet,
+                    interestNet: balance - principalNet
+                };
             },
 
             async getHibor(ds) {
@@ -356,6 +410,44 @@
                 } catch { return 4.0; }
             },
 
+            escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            },
+
+            money(value) {
+                return '$' + Math.abs(value).toLocaleString('en-HK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            },
+
+            signedMoney(value) {
+                // 信用卡月結單方式：對方欠我顯示普通正數；我欠對方顯示金額 + CR。
+                if (Math.abs(value) < 0.005) return '$0.00';
+                return this.money(value) + (value < 0 ? ' CR' : '');
+            },
+
+            signedMoneyHtml(value) {
+                if (Math.abs(value) < 0.005) return '$0.00';
+                return this.money(value) + (value < 0 ? '<span class="cr-tag">CR</span>' : '');
+            },
+
+            fitCardNumbers() {
+                ['total-balance', 'total-principal', 'total-interest'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.style.fontSize = '';
+                    let size = parseFloat(getComputedStyle(el).fontSize);
+                    while (el.scrollWidth > el.clientWidth && size > 14) {
+                        size -= 1;
+                        el.style.fontSize = size + 'px';
+                    }
+                });
+            },
+
+            directionText(value) {
+                if (value > 0.005) return '對方欠我';
+                if (value < -0.005) return '我欠對方';
+                return '已清還';
+            },
+
             setMode(m) {
                 this.currentMode = m;
                 document.getElementById('tab-loan').className = `type-btn ${m==='loan'?'active':''}`;
@@ -365,79 +457,80 @@
             render() {
                 const list = document.getElementById('main-list');
                 list.innerHTML = '';
-                let tb=0, tp=0, ti=0;
+                const summary = this.data.summary;
 
                 const allItems = [
                     ...this.data.loans.map(x => ({...x, type: 'loan'})),
                     ...this.data.repays.map(x => ({...x, type: 'repay'}))
                 ].sort((a,b) => new Date(b.transaction_date) - new Date(a.transaction_date));
 
+                document.getElementById('record-count').innerText = allItems.length ? `${allItems.length} 筆記錄` : '';
+
                 allItems.forEach(item => {
                     const el = document.createElement('div');
                     const isLoan = item.type === 'loan';
                     const itemId = `item-${item.type}-${item.id}`;
-                    el.className = `loan-item ${isLoan ? '' : 'item-repay'} ${item.isDone ? 'settled' : ''}`;
+                    el.className = `loan-item ${isLoan ? '' : 'item-repay'}`;
                     el.id = itemId;
                     el.onclick = () => App.showActions(item, itemId);
 
-                    if (isLoan) {
-                        tb += item.rem;
-                        const ratio = item.compBal > 0 ? (item.rem / item.compBal) : 0;
-                        tp += parseFloat(item.principal_amount) * ratio;
-                        ti += item.totalInt * ratio;
+                    const originalAmount = Math.abs(parseFloat(isLoan ? item.principal_amount : item.amount) || 0);
+                    const balanceAfter = item.balanceAfter || 0;
+                    const histHtml = (item.hist || []).length ? `
+                        <div class="loan-details">
+                            ${item.hist.map(h => `<div class="detail-row">
+                                <span>${h.ds} (${h.days}日 @ ${h.r.toFixed(2)}%)</span>
+                                <span class="privacy-target">${this.signedMoney(h.amt)}</span>
+                            </div>`).join('')}
+                        </div>` : '';
 
-                        el.innerHTML = `
-                            <div class="loan-main">
-                                <div class="loan-info">
-                                    <h4 class="privacy-target">${item.description}</h4>
-                                    <span class="privacy-target">${item.transaction_date} · 本金 $${parseFloat(item.principal_amount).toFixed(2)}</span>
-                                </div>
-                                <div class="loan-amount">
-                                    ${item.isDone ? '<span class="settled-tag">已清還</span>' : `
-                                        <span class="mono-num privacy-target" style="font-weight:600">$${item.rem.toFixed(2)}</span>
-                                        <span class="profit privacy-target">+$${item.totalInt.toFixed(2)}</span>
-                                    `}
-                                </div>
+                    el.innerHTML = `
+                        <div class="loan-main">
+                            <div class="loan-info">
+                                <h4 class="privacy-target">${isLoan ? this.escapeHtml(item.description || '借款') : '還款記錄'}</h4>
+                                <span class="privacy-target">${item.transaction_date}${isLoan ? ` · 本金 ${this.money(originalAmount)}` : ` · ${this.escapeHtml(item.description || '')}`}</span>
                             </div>
-                            <div class="loan-details">
-                                ${item.hist.map(h => `<div style="display:flex;justify-content:space-between;margin-bottom:4px">
-                                    <span>${h.ds} (${h.days}日 @ ${h.r.toFixed(2)}%)</span>
-                                    <span class="privacy-target">+$${h.amt.toFixed(2)}</span>
-                                </div>`).join('')}
+                            <div class="loan-amount">
+                                <span class="mono-num privacy-target" style="font-weight:700;color:${isLoan ? 'var(--navy-dark)' : 'var(--repay-color)'}">${isLoan ? '+' : '-'}${this.money(originalAmount)}</span>
+                                <span class="balance-after privacy-target">${this.directionText(balanceAfter)} ${Math.abs(balanceAfter) < 0.005 ? '' : this.signedMoney(balanceAfter)}</span>
                             </div>
-                        `;
-                    } else {
-                        el.innerHTML = `
-                            <div class="loan-main">
-                                <div class="loan-info">
-                                    <h4 style="color:var(--repay-color)">還款記錄</h4>
-                                    <span class="privacy-target">${item.transaction_date} · ${item.description}</span>
-                                </div>
-                                <div class="loan-amount">
-                                    <span class="mono-num privacy-target" style="color:var(--repay-color); font-weight:600">-$${parseFloat(item.amount).toFixed(2)}</span>
-                                </div>
-                            </div>
-                        `;
-                    }
+                        </div>
+                        ${histHtml}
+                    `;
                     list.appendChild(el);
                 });
 
-                document.getElementById('total-balance').innerText = '$' + tb.toFixed(2);
-                document.getElementById('total-principal').innerText = '$' + tp.toFixed(2);
-                document.getElementById('total-interest').innerText = '+$' + ti.toFixed(2);
+                document.getElementById('balance-label').innerText = this.directionText(summary.balance) === '已清還' ? '當前結餘' : `當前結餘 · ${this.directionText(summary.balance)}`;
+                document.getElementById('total-balance').innerHTML = this.signedMoneyHtml(summary.balance);
+                document.getElementById('balance-note').innerText = summary.balance < -0.005
+                    ? 'CR 代表我欠對方：還款已超過欠款，多還部份按同一 HIBOR − 1% 邏輯滾存計息。'
+                    : '普通數字代表對方欠我；如還款超過欠款，會改為金額 + CR，代表我欠對方並繼續計息。';
+
+                document.getElementById('total-principal').innerHTML = this.signedMoneyHtml(summary.principalNet);
+                document.getElementById('principal-note').innerText = summary.principalNet < -0.005
+                    ? 'CR 代表淨本金為我欠對方'
+                    : (summary.principalNet > 0.005 ? '淨本金為對方欠我' : '借款與還款本金已抵銷');
+
+                const interestEl = document.getElementById('total-interest');
+                interestEl.innerHTML = this.signedMoneyHtml(summary.interestNet);
+                interestEl.style.color = summary.interestNet < -0.005 ? 'var(--repay-color)' : 'var(--success-color)';
+                document.getElementById('interest-note').innerText = summary.interestNet < -0.005
+                    ? 'CR 代表累計利息偏向對方'
+                    : (summary.interestNet > 0.005 ? '普通數字代表累計利息偏向我' : '暫時未有累計利息');
+
                 this.applyPrivacy();
+                requestAnimationFrame(() => this.fitCardNumbers());
             },
 
             showActions(item, domId) {
                 this.selectedItem = item;
                 this.selectedDomId = domId;
                 const isLoan = item.type === 'loan';
-                document.getElementById('selected-info').innerHTML = `<strong>${isLoan ? '借款' : '還款'}</strong><br>${item.description}<br>金額: $${parseFloat(isLoan ? item.principal_amount : item.amount).toFixed(2)}`;
+                document.getElementById('selected-info').innerHTML = `<strong>${isLoan ? '借款' : '還款'}</strong><br>${this.escapeHtml(item.description || '')}<br>金額: ${this.money(parseFloat(isLoan ? item.principal_amount : item.amount) || 0)}<br>入帳後結餘: ${this.directionText(item.balanceAfter || 0)} ${Math.abs(item.balanceAfter || 0) < 0.005 ? '' : this.signedMoney(item.balanceAfter || 0)}`;
                 
                 let btns = '';
-                if (isLoan) btns += `<button class="action-btn" style="background:#2c2c2e;color:var(--accent-color)" onclick="App.toggleDetails()">查看利息算式</button>`;
-                btns += `<button class="action-btn btn-edit" onclick="App.editItem()">編輯項目</button>
-                         <button class="action-btn btn-delete" onclick="App.deleteItem()">刪除記錄</button>
+                if ((item.hist || []).length) btns += `<button class="action-btn btn-details" onclick="App.toggleDetails()">查看其後利息算式</button>`;
+                btns += `
                          <button class="action-btn btn-cancel" onclick="App.closeActions()">取消</button>`;
                 document.getElementById('action-buttons').innerHTML = btns;
 
@@ -465,7 +558,7 @@
 
             async editItem() {
                 const isLoan = this.selectedItem.type === 'loan';
-                const newAmt = prompt("修改金額:", parseFloat(isLoan ? this.selectedItem.principal_amount : this.selectedItem.amount).toFixed(2));
+                const newAmt = prompt("修改金額:", Math.abs(parseFloat(isLoan ? this.selectedItem.principal_amount : this.selectedItem.amount) || 0).toFixed(2));
                 if (!newAmt) return;
                 const table = isLoan ? 'loan_records' : 'repayment_records';
                 const payload = { description: prompt("修改描述:", this.selectedItem.description) };
@@ -485,7 +578,7 @@
                     if (this.isPrivacyMode) el.classList.add('privacy-blur');
                     else el.classList.remove('privacy-blur');
                 });
-                document.getElementById('privacy-toggle').innerText = this.isPrivacyMode ? '🚫 解除隱身' : '👁️ 隱身模式';
+                document.getElementById('privacy-toggle').innerText = this.isPrivacyMode ? '顯示金額' : '隱藏金額';
             },
 
             async submit() {
@@ -502,6 +595,8 @@
             }
         };
 
+        window.addEventListener('resize', () => App.fitCardNumbers());
+        if (document.fonts?.ready) document.fonts.ready.then(() => App.fitCardNumbers());
         window.onload = () => {
             document.getElementById('in-date').valueAsDate = new Date();
             Intro.start();
