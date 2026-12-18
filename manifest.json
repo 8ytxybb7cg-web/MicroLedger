@@ -1,0 +1,16 @@
+{
+  "name": "小數簿",
+  "short_name": "小數簿",
+  "display": "standalone",
+  "start_url": ".",
+  "theme_color": "#214f7d",
+  "background_color": "#eef3f8",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
