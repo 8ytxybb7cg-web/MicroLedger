@@ -57,7 +57,7 @@
         .page-title { font-size:32px; line-height:1.15; margin:0 2px 18px; letter-spacing:-.03em; }
         .hero-card { background:linear-gradient(145deg,#2b5d8f 0%,var(--navy) 48%,var(--navy-dark) 100%); color:white; border-radius:28px; padding:26px 24px 22px; box-shadow:0 18px 36px rgba(23,58,97,.24); margin-bottom:16px; }
         .hero-label { font-size:14px; color:rgba(255,255,255,.82); }
-        .hero-amount { font-size:clamp(42px,11vw,58px); line-height:1.05; margin:12px 0 16px; font-weight:700; }
+        .hero-amount { font-size:clamp(42px,11vw,58px); line-height:1.05; margin:12px 0 16px; font-weight:700; white-space:nowrap; }
         .hero-note { color:rgba(255,255,255,.78); font-size:13px; line-height:1.55; margin:0; }
         .hero-divider { height:1px; background:rgba(255,255,255,.38); margin:20px 0 14px; }
         .hero-meta { display:flex; justify-content:space-between; gap:14px; color:rgba(255,255,255,.82); font-size:12px; }
@@ -67,7 +67,8 @@
         .stat-card { margin-bottom:0; min-height:142px; }
         .stat-icon { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--navy-soft); color:var(--navy); font-weight:700; margin-bottom:16px; }
         .stat-label { color:var(--text-main); font-size:14px; margin-bottom:8px; }
-        .stat-value { font-size:clamp(24px,6vw,32px); font-weight:700; letter-spacing:-.03em; }
+        .stat-value { font-size:clamp(24px,6vw,32px); font-weight:700; letter-spacing:-.03em; white-space:nowrap; }
+        .cr-tag { font-size:.42em; font-weight:700; letter-spacing:.05em; margin-left:.22em; vertical-align:baseline; position:relative; top:.12em; }
         .stat-note { color:var(--text-secondary); font-size:12px; line-height:1.45; margin-top:10px; }
         .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:24px 2px 12px; }
         .section-head h3 { margin:0; font-size:20px; }
@@ -422,6 +423,24 @@
                 return this.money(value) + (value < 0 ? ' CR' : '');
             },
 
+            signedMoneyHtml(value) {
+                if (Math.abs(value) < 0.005) return '$0.00';
+                return this.money(value) + (value < 0 ? '<span class="cr-tag">CR</span>' : '');
+            },
+
+            fitCardNumbers() {
+                ['total-balance', 'total-principal', 'total-interest'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.style.fontSize = '';
+                    let size = parseFloat(getComputedStyle(el).fontSize);
+                    while (el.scrollWidth > el.clientWidth && size > 14) {
+                        size -= 1;
+                        el.style.fontSize = size + 'px';
+                    }
+                });
+            },
+
             directionText(value) {
                 if (value > 0.005) return '對方欠我';
                 if (value < -0.005) return '我欠對方';
@@ -481,24 +500,25 @@
                 });
 
                 document.getElementById('balance-label').innerText = this.directionText(summary.balance) === '已清還' ? '當前結餘' : `當前結餘 · ${this.directionText(summary.balance)}`;
-                document.getElementById('total-balance').innerText = this.signedMoney(summary.balance);
+                document.getElementById('total-balance').innerHTML = this.signedMoneyHtml(summary.balance);
                 document.getElementById('balance-note').innerText = summary.balance < -0.005
                     ? 'CR 代表我欠對方：還款已超過欠款，多還部份按同一 HIBOR − 1% 邏輯滾存計息。'
                     : '普通數字代表對方欠我；如還款超過欠款，會改為金額 + CR，代表我欠對方並繼續計息。';
 
-                document.getElementById('total-principal').innerText = this.signedMoney(summary.principalNet);
+                document.getElementById('total-principal').innerHTML = this.signedMoneyHtml(summary.principalNet);
                 document.getElementById('principal-note').innerText = summary.principalNet < -0.005
                     ? 'CR 代表淨本金為我欠對方'
                     : (summary.principalNet > 0.005 ? '淨本金為對方欠我' : '借款與還款本金已抵銷');
 
                 const interestEl = document.getElementById('total-interest');
-                interestEl.innerText = this.signedMoney(summary.interestNet);
+                interestEl.innerHTML = this.signedMoneyHtml(summary.interestNet);
                 interestEl.style.color = summary.interestNet < -0.005 ? 'var(--repay-color)' : 'var(--success-color)';
                 document.getElementById('interest-note').innerText = summary.interestNet < -0.005
                     ? 'CR 代表累計利息偏向對方'
                     : (summary.interestNet > 0.005 ? '普通數字代表累計利息偏向我' : '暫時未有累計利息');
 
                 this.applyPrivacy();
+                requestAnimationFrame(() => this.fitCardNumbers());
             },
 
             showActions(item, domId) {
@@ -547,6 +567,8 @@
             async submit() { alert('測試版只讀，不會新增 Supabase 資料。'); }
         };
 
+        window.addEventListener('resize', () => App.fitCardNumbers());
+        if (document.fonts?.ready) document.fonts.ready.then(() => App.fitCardNumbers());
         window.onload = () => {
             document.getElementById('in-date').valueAsDate = new Date();
             Intro.start();
