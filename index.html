@@ -77,7 +77,10 @@
         .type-switcher { display:flex; gap:8px; margin-bottom:14px; background:var(--surface-soft); padding:5px; border-radius:14px; }
         .type-btn { flex:1; padding:10px; text-align:center; border-radius:10px; font-size:13px; cursor:pointer; color:var(--text-secondary); }
         .type-btn.active { background:var(--navy); color:white; font-weight:700; box-shadow:0 6px 16px rgba(33,79,125,.22); }
-        .entry-form input { background:white; border:1px solid var(--border); padding:13px 14px; border-radius:14px; color:var(--text-main); width:100%; margin-bottom:10px; font-size:16px; }
+        .entry-form { min-width:0; }
+        .entry-form input { background:white; border:1px solid var(--border); padding:13px 14px; border-radius:14px; color:var(--text-main); width:100%; max-width:100%; min-width:0; margin-bottom:10px; font-size:16px; }
+        .entry-form input[type="date"] { -webkit-appearance:none; appearance:none; text-align:left; }
+        .entry-form input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         .entry-form input:disabled { background:var(--surface-soft); color:#9aa5b5; }
         .submit-btn { width:100%; padding:14px; border:none; border-radius:14px; font-weight:700; background:var(--navy); color:white; cursor:pointer; box-shadow:0 8px 18px rgba(33,79,125,.22); }
         .loan-item { position:relative; margin-bottom:12px; padding:17px 17px 17px 19px; border:1px solid rgba(221,229,238,.85); border-radius:var(--radius-md); transition:.2s; cursor:pointer; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
