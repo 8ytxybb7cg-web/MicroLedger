@@ -158,7 +158,7 @@
                 <div class="stat-icon">≈</div>
                 <div class="stat-label">累計利息</div>
                 <div class="stat-value mono-num privacy-target" id="total-interest">$0.00</div>
-                <div class="stat-note privacy-target" id="interest-note">正數偏向我，負數偏向對方</div>
+                <div class="stat-note privacy-target" id="interest-note">普通數字偏向我，CR 偏向對方</div>
             </div>
         </div>
 
@@ -417,8 +417,9 @@
             },
 
             signedMoney(value) {
+                // 信用卡月結單方式：對方欠我顯示普通正數；我欠對方顯示金額 + CR。
                 if (Math.abs(value) < 0.005) return '$0.00';
-                return (value > 0 ? '+$' : '-$') + Math.abs(value).toLocaleString('en-HK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                return this.money(value) + (value < 0 ? ' CR' : '');
             },
 
             directionText(value) {
@@ -471,7 +472,7 @@
                             </div>
                             <div class="loan-amount">
                                 <span class="mono-num privacy-target" style="font-weight:700;color:${isLoan ? 'var(--navy-dark)' : 'var(--repay-color)'}">${isLoan ? '+' : '-'}${this.money(originalAmount)}</span>
-                                <span class="balance-after privacy-target">${this.directionText(balanceAfter)} ${Math.abs(balanceAfter) < 0.005 ? '' : this.money(balanceAfter)}</span>
+                                <span class="balance-after privacy-target">${this.directionText(balanceAfter)} ${Math.abs(balanceAfter) < 0.005 ? '' : this.signedMoney(balanceAfter)}</span>
                             </div>
                         </div>
                         ${histHtml}
@@ -480,22 +481,22 @@
                 });
 
                 document.getElementById('balance-label').innerText = this.directionText(summary.balance) === '已清還' ? '當前結餘' : `當前結餘 · ${this.directionText(summary.balance)}`;
-                document.getElementById('total-balance').innerText = this.money(summary.balance);
+                document.getElementById('total-balance').innerText = this.signedMoney(summary.balance);
                 document.getElementById('balance-note').innerText = summary.balance < -0.005
-                    ? '還款已超過欠款；多還部份視為我欠對方，並按同一 HIBOR − 1% 邏輯滾存計息。'
-                    : '按 HIBOR − 1% 滾存計算；還款超過欠款時，多還部份會轉為我欠對方並繼續計息。';
+                    ? 'CR 代表我欠對方：還款已超過欠款，多還部份按同一 HIBOR − 1% 邏輯滾存計息。'
+                    : '普通數字代表對方欠我；如還款超過欠款，會改為金額 + CR，代表我欠對方並繼續計息。';
 
-                document.getElementById('total-principal').innerText = this.money(summary.principalNet);
+                document.getElementById('total-principal').innerText = this.signedMoney(summary.principalNet);
                 document.getElementById('principal-note').innerText = summary.principalNet < -0.005
-                    ? '淨本金為我欠對方'
+                    ? 'CR 代表淨本金為我欠對方'
                     : (summary.principalNet > 0.005 ? '淨本金為對方欠我' : '借款與還款本金已抵銷');
 
                 const interestEl = document.getElementById('total-interest');
                 interestEl.innerText = this.signedMoney(summary.interestNet);
                 interestEl.style.color = summary.interestNet < -0.005 ? 'var(--repay-color)' : 'var(--success-color)';
                 document.getElementById('interest-note').innerText = summary.interestNet < -0.005
-                    ? '負數代表累計利息偏向對方'
-                    : (summary.interestNet > 0.005 ? '正數代表累計利息偏向我' : '暫時未有累計利息');
+                    ? 'CR 代表累計利息偏向對方'
+                    : (summary.interestNet > 0.005 ? '普通數字代表累計利息偏向我' : '暫時未有累計利息');
 
                 this.applyPrivacy();
             },
@@ -504,7 +505,7 @@
                 this.selectedItem = item;
                 this.selectedDomId = domId;
                 const isLoan = item.type === 'loan';
-                document.getElementById('selected-info').innerHTML = `<strong>${isLoan ? '借款' : '還款'}</strong><br>${this.escapeHtml(item.description || '')}<br>金額: ${this.money(parseFloat(isLoan ? item.principal_amount : item.amount) || 0)}<br>入帳後結餘: ${this.directionText(item.balanceAfter || 0)} ${Math.abs(item.balanceAfter || 0) < 0.005 ? '' : this.money(item.balanceAfter || 0)}`;
+                document.getElementById('selected-info').innerHTML = `<strong>${isLoan ? '借款' : '還款'}</strong><br>${this.escapeHtml(item.description || '')}<br>金額: ${this.money(parseFloat(isLoan ? item.principal_amount : item.amount) || 0)}<br>入帳後結餘: ${this.directionText(item.balanceAfter || 0)} ${Math.abs(item.balanceAfter || 0) < 0.005 ? '' : this.signedMoney(item.balanceAfter || 0)}`;
                 
                 let btns = '';
                 if ((item.hist || []).length) btns += `<button class="action-btn btn-details" onclick="App.toggleDetails()">查看其後利息算式</button>`;
